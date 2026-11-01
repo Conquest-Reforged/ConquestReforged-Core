@@ -46,6 +46,7 @@ public abstract class BlockProps<T extends BlockProps<T>> {
     private Boolean dynamicBounds = null;
     private Boolean blocksMovement = null;
     private Boolean solid = null;
+    private Boolean forceSolid = null;
     private BlockBehaviour.OffsetType offset = BlockBehaviour.OffsetType.NONE;
 
     protected BlockProps(Block block) {
@@ -69,6 +70,7 @@ public abstract class BlockProps<T extends BlockProps<T>> {
         this.blocksMovement = props.blocksMovement;
         this.dynamicBounds = props.dynamicBounds;
         this.solid = props.solid;
+        this.forceSolid = props.forceSolid;
         this.customOffsetType = props.customOffsetType;
         this.offset = props.offset;
     }
@@ -131,6 +133,20 @@ public abstract class BlockProps<T extends BlockProps<T>> {
         return getProps();
     }
 
+    /**
+     * Vanilla's {@code forceSolidOn}, not to be confused with {@link #solid}, which only drops occlusion.
+     *
+     * <p>{@code BlockStateBase#isSolid} decides whether flowing water and lava may wash a block away
+     * ({@code FlowingFluid#canHoldAnyFluid} via {@code blocksMotion()}) and whether a bucket may be
+     * emptied over it ({@code BlockBehaviour#canBeReplaced(BlockState, Fluid)}). Left to vanilla it is
+     * false for any block with {@link #dynamicBounds} (no shape cache) or {@code blocking(false)} (no
+     * collision shape), however solid the model looks.
+     */
+    public T forceSolid(boolean forceSolid) {
+        this.forceSolid = forceSolid;
+        return getProps();
+    }
+
     public T group(CreativeModeTab group) {
         this.group = group;
         return getProps();
@@ -159,6 +175,7 @@ public abstract class BlockProps<T extends BlockProps<T>> {
         applyNonNull(light, builder::lightLevel);
         applyNonNull(slipperiness, builder::friction);
         applyNonNull(solid, false, builder::noOcclusion);
+        applyNonNull(forceSolid, true, builder::forceSolidOn);
         applyNonNull(randomTick, true, builder::randomTicks);
 
         applyNonNull(dynamicBounds, true, builder::dynamicShape);

@@ -130,3 +130,4 @@ Fixes:
 - Culling on Vertical Quarters
 - Culling on Quarter Slabs
 - Uvmapping on Vertical Corners
+- Flowing water and lava no longer wash away pottery, kitchenware, baskets, crates, bottles, plates, scrolls and offset furniture

@@ -19,7 +19,8 @@
     "LayerBlockPathNodeMixin",
     "AbstractBlockStateMixin",
     "LayerBlockPathNodeMixin",
-    "CreativeModeTabAccessor"
+    "CreativeModeTabAccessor",
+    "LeavesBlockInvoker"
   ],
   "client": [
     "EntityRenderersMixin",
@@ -28,7 +29,9 @@
     "AbstractClientPlayerEntityMixin",
     "ClientPlayerInteractionManagerMixin",
     "LevelRendererDestroyProgressMixin",
-    "BlockDisplayRendererMixin"
+    "BlockDisplayRendererMixin",
+    "DisplayFellingLeavesMixin",
+    "EntityFellingLeavesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

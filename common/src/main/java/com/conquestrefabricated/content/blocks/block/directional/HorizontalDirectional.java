@@ -219,10 +219,13 @@ public class HorizontalDirectional extends HorizontalDirectionalShape {
         public static final BooleanProperty OFFSET_TOGGLE = ModBlockProperties.OFFSET_TOGGLE;
 
         public OffsetXYZ(Props props) {
+            // forceSolid: these are pots, crates, baskets and furniture, and without it dynamicBounds
+            // (and blocking(false), where used) leave them non-solid, so flowing water washes them away.
             super(props
                     .customOffsetType(CustomOffsetType.LAYER_XYZ)
                     .offset(BlockBehaviour.OffsetType.NONE)
                     .dynamicBounds(true)
+                    .forceSolid(true)
             );
             this.registerDefaultState(this.stateDefinition.any().setValue(OFFSET_TOGGLE, false));
         }

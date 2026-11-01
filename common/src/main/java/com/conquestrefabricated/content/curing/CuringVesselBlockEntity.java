@@ -296,7 +296,8 @@ public class CuringVesselBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public Component getDisplayName() {
-        return this.getBlockState().getBlock().getName();
+        // Just "Container": the crates' own names are long enough to be cut off in the title bar.
+        return Component.translatable("container.conquest.packing_box");
     }
 
     @Override

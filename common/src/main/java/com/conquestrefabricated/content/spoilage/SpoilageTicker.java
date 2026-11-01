@@ -2,9 +2,12 @@ package com.conquestrefabricated.content.spoilage;
 
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -24,11 +27,17 @@ import java.util.WeakHashMap;
  *
  * <p>Containers are not looked up by walking the chunks; the loader calls {@link #track} and
  * {@link #untrack} as block entities enter and leave the world. Nothing ages in a chunk that is not
- * loaded - a larder left behind keeps what it had.</p>
+ * loaded - a larder left behind keeps what it had - nor next to one: the scan never loads a chunk.</p>
  */
 public final class SpoilageTicker {
 
     private static final Map<Level, Set<BlockEntity>> TRACKED = new WeakHashMap<>();
+
+    /**
+     * How far from a block the scan reads: {@link SpoilageEnvironment}'s heat, cold and biome, and the
+     * comparators a changed container tells, are all within two blocks.
+     */
+    private static final int REACH = 2;
 
     private SpoilageTicker() {
     }
@@ -59,6 +68,10 @@ public final class SpoilageTicker {
         }
 
         for (ServerPlayer player : level.players()) {
+            if (!ready(level, player.blockPosition())) {
+                // Left unstamped, so the next scan makes this one up.
+                continue;
+            }
             double rate = SpoilageEnvironment.carried(level, player.blockPosition());
             long elapsed = SpoilageStamps.elapsed(player, time);
             SpoilageStamps.set(player, time);
@@ -75,7 +88,7 @@ public final class SpoilageTicker {
         Set<BlockEntity> tracked = TRACKED.get(level);
         if (tracked != null) {
             for (BlockEntity entity : new ArrayList<>(tracked)) {
-                if (entity.isRemoved() || !level.isLoaded(entity.getBlockPos())) {
+                if (entity.isRemoved() || !ready(level, entity.getBlockPos())) {
                     continue;
                 }
                 scan(level, entity, time);
@@ -84,7 +97,7 @@ public final class SpoilageTicker {
 
         List<ItemEntity> dropped = new ArrayList<>();
         level.getAllEntities().forEach(entity -> {
-            if (entity instanceof ItemEntity item && Spoilage.classOf(item.getItem()) != null) {
+            if (entity instanceof ItemEntity item && Spoilage.classOf(item.getItem()) != null && ready(level, item.blockPosition())) {
                 dropped.add(item);
             }
         });
@@ -101,7 +114,33 @@ public final class SpoilageTicker {
         }
     }
 
+    /**
+     * Whether every chunk within {@link #REACH} of {@code pos} is loaded and finished. {@code isLoaded} will
+     * not do: it is true as soon as a chunk is due to load, and reading a block from one still being made
+     * waits for it on the server thread - while pre-generating a world, over and over.
+     */
+    private static boolean ready(ServerLevel level, BlockPos pos) {
+        ServerChunkCache chunks = level.getChunkSource();
+        int minX = SectionPos.blockToSectionCoord(pos.getX() - REACH);
+        int maxX = SectionPos.blockToSectionCoord(pos.getX() + REACH);
+        int minZ = SectionPos.blockToSectionCoord(pos.getZ() - REACH);
+        int maxZ = SectionPos.blockToSectionCoord(pos.getZ() + REACH);
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (chunks.getChunkNow(x, z) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private static void scan(ServerLevel level, BlockEntity entity, long time) {
+        if (entity instanceof RandomizableContainer loot && loot.getLootTable() != null) {
+            // An unopened structure chest holds a loot table, not food yet. Reading a slot would roll it
+            // now, as if the scan had opened it; leave it to be rolled, fresh, by whoever opens it first.
+            return;
+        }
         Container container = (Container) entity;
         BlockPos pos = entity.getBlockPos();
         Double[] rates = new Double[SpoilClass.values().length];

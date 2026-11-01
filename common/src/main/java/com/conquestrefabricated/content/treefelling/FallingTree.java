@@ -2,6 +2,9 @@ package com.conquestrefabricated.content.treefelling;
 
 import com.mojang.math.Transformation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -13,6 +16,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -20,6 +24,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -59,6 +65,14 @@ final class FallingTree {
     private static final int SUBSTEPS = 8;
     /** The longest a tree takes to go over, in ticks. */
     private static final int MAX_TIP_TICKS = 160;
+    /** Dust: at most this many places along a landed trunk, this many puffs at each, and how much paler than the ground. */
+    private static final int MAX_DUST_SPOTS = 32;
+    private static final int DUST_PER_SPOT = 5;
+    private static final double DUST_PALING = 0.2;
+    private static final String[] DUSTY_WORDS = {"dirt", "grass", "soil", "podzol", "mud", "path", "clay", "loam",
+            "sand", "gravel", "stone", "cobble", "rock", "pebble", "farmland", "forest_floor", "debris", "ash_layer",
+            "mycelium", "nylium", "netherrack"};
+    private static final Map<Block, Boolean> DUSTY = new ConcurrentHashMap<>();
 
     /**
      * One block of the tree: where it started, what to show and what it gives. Only {@code collides} blocks -
@@ -516,9 +530,14 @@ final class FallingTree {
         }
     }
 
-    /** A part has come to rest: a crack where it struck. */
+    /** A stage is over: dust where the trunk came down on the ground, and a crack where it struck. */
     private void end(Stage stage) {
+        Vec3 landed = dust(stage);
         if (stage.impact() == null) {
+            // Came down flat: no snap, but still a thud.
+            if (landed != null) {
+                level.playSound(null, landed.x, landed.y, landed.z, landSound, SoundSource.BLOCKS, 2.5F, 0.5F);
+            }
             return;
         }
         Vec3 at = stage.impact();
@@ -529,6 +548,118 @@ final class FallingTree {
                 break;
             }
         }
+    }
+
+    /**
+     * Throws up dust along the trunk wherever, at the end of {@code stage}, it lies on dusty ground. Returns the
+     * middle of where it came down, or null if none of it did.
+     */
+    private @Nullable Vec3 dust(Stage stage) {
+        List<Step> after = new ArrayList<>(stage.before());
+        after.add(stage.step());
+        List<Vec3> spots = new ArrayList<>();
+        List<Integer> colours = new ArrayList<>();
+        for (int i = 0; i < pieces.size(); i++) {
+            Piece piece = pieces.get(i);
+            if (!piece.collides() || gone[i] || !moves(partOf[i], stage)) {
+                continue;
+            }
+            Vec3 at = apply(after, centre(piece.pos()));
+            BlockPos ground = groundUnder(at);
+            if (ground == null) {
+                continue;
+            }
+            double surface = ground.getY() + level.getBlockState(ground).getCollisionShape(level, ground).max(Direction.Axis.Y);
+            // Lying on the ground, not just passing over it.
+            if (at.y - surface > 1.2) {
+                continue;
+            }
+            int colour = dustColour(ground);
+            if (colour != 0) {
+                spots.add(new Vec3(at.x, surface, at.z));
+                colours.add(colour);
+            }
+        }
+        if (spots.isEmpty()) {
+            return null;
+        }
+        var random = level.getRandom();
+        int stride = Math.max(1, spots.size() / MAX_DUST_SPOTS);
+        Vec3 sum = Vec3.ZERO;
+        for (int k = 0; k < spots.size(); k++) {
+            Vec3 at = spots.get(k);
+            sum = sum.add(at);
+            if (k % stride != 0) {
+                continue;
+            }
+            ColorParticleOption option = ColorParticleOption.create(TreeFellingParticles.DUST, colours.get(k));
+            for (int n = 0; n < DUST_PER_SPOT; n++) {
+                // Squeezed out from under the trunk on one side or the other (the fall axis lies across a fallen
+                // trunk), rolling away along the ground. Started inside the log, the log hid it.
+                double side = random.nextBoolean() ? 1 : -1;
+                double out = 0.7 + random.nextDouble() * 0.5;
+                double speed = 0.08 + random.nextDouble() * 0.1;
+                double along = random.nextGaussian() * 0.4;
+                double x = at.x + axis.x * side * out + axis.z * along;
+                double z = at.z + axis.z * side * out - axis.x * along;
+                // count 0: the three after it are the velocity.
+                level.sendParticles(option, false, false, x, at.y + 0.15 + random.nextDouble() * 0.25, z, 0,
+                        axis.x * side * speed + random.nextGaussian() * 0.02, 0.01 + random.nextDouble() * 0.03,
+                        axis.z * side * speed + random.nextGaussian() * 0.02, 1.0);
+            }
+        }
+        return sum.scale(1.0 / spots.size());
+    }
+
+    /** The first solid block under {@code at}, looking a few blocks down; trees are not ground. */
+    private @Nullable BlockPos groundUnder(Vec3 at) {
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        int top = (int) Math.floor(at.y - 0.4);
+        for (int y = top; y > top - 3; y--) {
+            probe.set(Math.floor(at.x), y, Math.floor(at.z));
+            if (solidGround(probe)) {
+                return probe.immutable();
+            }
+        }
+        return null;
+    }
+
+    /** The colour of the dust off the ground block at {@code pos} (opaque ARGB), or 0 if it isn't ground that gives any. */
+    private int dustColour(BlockPos pos) {
+        BlockState ground = level.getBlockState(pos);
+        if (!isDusty(ground) || ground.getCollisionShape(level, pos).isEmpty()) {
+            return 0;
+        }
+        MapColor map = ground.getMapColor(level, pos);
+        // Grass and the like are green on top; what flies up is the soil under them.
+        int rgb = map == MapColor.GRASS || map == MapColor.PLANT || map == MapColor.COLOR_GREEN ? MapColor.DIRT.col : map.col;
+        // Dust in the air looks paler than the ground it came off.
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        r += (int) ((255 - r) * DUST_PALING);
+        g += (int) ((255 - g) * DUST_PALING);
+        b += (int) ((255 - b) * DUST_PALING);
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    /** Soil, sand, gravel and stone: by tag where there is one, and by name for the many Conquest and Lithos shapes. */
+    private static boolean isDusty(BlockState state) {
+        if (state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) {
+            return false;
+        }
+        if (state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)) {
+            return true;
+        }
+        return DUSTY.computeIfAbsent(state.getBlock(), block -> {
+            String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            for (String word : DUSTY_WORDS) {
+                if (path.contains(word)) {
+                    return true;
+                }
+            }
+            return false;
+        });
     }
 
     private void spawnItem(ItemStack stack, Vec3 at) {

@@ -110,7 +110,8 @@ public class ModelBlock extends Shape {
     @SpecialOffset(offsetType = SpecialOffsetType.XYZ)
     public static class OffsetXYZ extends OffsetY {
         public OffsetXYZ(Props props) {
-            super(props.customOffsetType(CustomOffsetType.LAYER_XYZ));
+            // forceSolid: bottles, jugs and pots, which flowing water would otherwise wash away (see Props#forceSolid)
+            super(props.customOffsetType(CustomOffsetType.LAYER_XYZ).forceSolid(true));
         }
     }
 

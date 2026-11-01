@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -45,6 +46,7 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         this.addLimeSources();
         this.addPlanks();
+        this.addStoneMaterials();
 
         Set<RecipeIngredient.BlockTagMirror> mirrors = mirrorsInUse();
         // Some tags are mirrored whether or not a recipe asks, because other tags are built on them.
@@ -136,6 +138,33 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
             }
         }
         Log.info("Planks: {} added to #minecraft:planks", added);
+    }
+
+    /**
+     * Our natural stones and cobblestones, in vanilla's stone tool and stone crafting materials, so the
+     * stone tools and a furnace can be made from them.
+     *
+     * <p>Lithos lays these in place of overworld stone and they drop themselves, so without this a player
+     * underground in limestone, marble or granite mines nothing a stone pickaxe or furnace accepts. Only
+     * family parents, for the reason given above.</p>
+     */
+    private void addStoneMaterials() {
+        TagAppender<Item, Item> tools = this.valueLookupBuilder(ItemTags.STONE_TOOL_MATERIALS);
+        TagAppender<Item, Item> crafting = this.valueLookupBuilder(ItemTags.STONE_CRAFTING_MATERIALS);
+        int added = 0;
+        for (BlockData data : blockData().toList()) {
+            Item item = data.getBlock().asItem();
+            if (item == Items.AIR || !data.isFamilyParent()) {
+                continue;
+            }
+            List<TagKey<Block>> tags = data.getTags();
+            if (tags.contains(ModTags.NATURALSTONES) || tags.contains(ModTags.COBBLESTONES)) {
+                tools.add(item).setReplace(false);
+                crafting.add(item).setReplace(false);
+                added++;
+            }
+        }
+        Log.info("Stone materials: {} added to #minecraft:stone_tool_materials and #minecraft:stone_crafting_materials", added);
     }
 
     /**

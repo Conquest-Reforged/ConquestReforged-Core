@@ -1,0 +1,15 @@
+{
+    "targets": [
+        "conquest:light_spruce_ground_needles",
+        "conquest:light_spruce_leaf_branch",
+        "conquest:light_spruce_leaf_long_branch",
+        "conquest:light_spruce_leaf_slab",
+        "conquest:light_spruce_leaf_top",
+        "conquest:light_spruce_needles"
+    ],
+    "colormap": {
+        "x_axis": "biome_id",
+        "y_axis": "(POS_Y + 64 + 4 * (rand() - 0.5)) / 512",
+        "biome_id_mapper": "polytone:biome_mapper"
+    }
+}

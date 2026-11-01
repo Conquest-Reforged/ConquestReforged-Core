@@ -46,7 +46,7 @@
   "container.conquest.loom.stop": "Stop weaving",
   "container.conquest.mason_tools": "Masonry",
   "container.conquest.metalworking_tools": "Metalworking",
-  "container.conquest.packing_box": "Packing Box",
+  "container.conquest.packing_box": "Container",
   "container.conquest.packing_box.curing": "Curing... %s%%",
   "container.conquest.packing_box.state.101": "Needs salt in the crate",
   "container.conquest.packing_box.state.102": "Too far gone to cure",

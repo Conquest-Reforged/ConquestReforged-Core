@@ -24,18 +24,22 @@ public class CauldronScreen extends AbstractContainerScreen<CauldronMenu> {
     private static final Identifier FLAME = Identifier.withDefaultNamespace("container/furnace/lit_progress");
     private static final Identifier ARROW = Identifier.withDefaultNamespace("container/furnace/burn_progress");
 
-    private static final int FLAME_X = 50;
+    private static final int FLAME_X = 48;
     private static final int FLAME_Y = 36;
     private static final int ARROW_X = 98;
-    private static final int ARROW_Y = 35;
+    private static final int ARROW_Y = 33;
 
-    private static final int GAUGE_X = 9;
+    private static final int GAUGE_X = 10;
     private static final int GAUGE_Y = 18;
-    private static final int GAUGE_WIDTH = 12;
+    private static final int GAUGE_WIDTH = 11;
     private static final int GAUGE_HEIGHT = 50;
 
-    private static final int WATER = 0xFF3F76E4;
-    private static final int BRINE = 0xFF2E8C9C;
+    /** The water in the gauge, drawn from the top down to the level; brine is the same with a teal wash. */
+    private static final Identifier WATER =
+            Identifier.fromNamespaceAndPath(Namespaces.DEFAULT, "textures/gui/container/water_ui.png");
+    private static final int WATER_WIDTH = 18;
+    private static final int WATER_HEIGHT = 89;
+    private static final int BRINE_WASH = 0x802E8C9C;
 
     public CauldronScreen(CauldronMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -46,6 +50,19 @@ public class CauldronScreen extends AbstractContainerScreen<CauldronMenu> {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int left = this.leftPos;
         int top = this.topPos;
+        // The water goes down first: the background has a window for the gauge, and is drawn over it.
+        int filled = GAUGE_HEIGHT * this.menu.fluidLevel() / 3;
+        if (filled > 0) {
+            int y = top + GAUGE_Y + GAUGE_HEIGHT - filled;
+            // The part of the texture that would fit this height at its own proportions, so it is never squashed.
+            int rows = Math.max(1, Math.round(WATER_HEIGHT * (float) filled / GAUGE_HEIGHT));
+            graphics.blit(RenderPipelines.GUI_TEXTURED, WATER, left + GAUGE_X, y, 0.0F, 0.0F,
+                    GAUGE_WIDTH, filled, WATER_WIDTH, rows, WATER_WIDTH, WATER_HEIGHT);
+            if (this.menu.isBrine()) {
+                graphics.fill(left + GAUGE_X, y, left + GAUGE_X + GAUGE_WIDTH, top + GAUGE_Y + GAUGE_HEIGHT, BRINE_WASH);
+            }
+        }
+
         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, left, top, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
 
         if (this.menu.isLit()) {
@@ -57,13 +74,6 @@ public class CauldronScreen extends AbstractContainerScreen<CauldronMenu> {
         if (width > 0) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW, 24, 16, 0, 0,
                     left + ARROW_X, top + ARROW_Y, width, 16);
-        }
-
-        int filled = GAUGE_HEIGHT * this.menu.fluidLevel() / 3;
-        if (filled > 0) {
-            graphics.fill(left + GAUGE_X, top + GAUGE_Y + GAUGE_HEIGHT - filled,
-                    left + GAUGE_X + GAUGE_WIDTH, top + GAUGE_Y + GAUGE_HEIGHT,
-                    this.menu.isBrine() ? BRINE : WATER);
         }
     }
 

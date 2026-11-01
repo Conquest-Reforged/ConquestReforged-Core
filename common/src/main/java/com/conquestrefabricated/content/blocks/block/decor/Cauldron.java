@@ -36,10 +36,13 @@ public class Cauldron extends Block {
     private final CauldronBehavior behavior;
 
     public Cauldron(Props props) {
+        // forceSolid: dynamicBounds alone leaves the block non-solid, so flowing water would wash it
+        // away and rain would fall through it to the ground below (see Props#forceSolid)
         super(props
                 .customOffsetType(CustomOffsetType.LAYER_XYZ)
                 .offset(BlockBehaviour.OffsetType.NONE)
                 .dynamicBounds(true)
+                .forceSolid(true)
                 .toSettings()
         );
 
@@ -110,6 +113,7 @@ public class Cauldron extends Block {
                     .customOffsetType(CustomOffsetType.LAYER_XYZ)
                     .offset(BlockBehaviour.OffsetType.NONE)
                     .dynamicBounds(true)
+                    .forceSolid(true)
             );
 
             List<VoxelShape> hitBox = props.get("hitBox", List.class);

@@ -140,6 +140,9 @@ public class RefabricatedModClient implements ClientModInitializer {
         ItemGroupManager.init();
 
         QParticleFactory.onParticleFactoryRegistration();
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+                com.conquestrefabricated.content.treefelling.TreeFellingParticles.DUST,
+                com.conquestrefabricated.content.treefelling.client.FellingDustParticle.Provider::new);
 
         //ClientLifecycleEvents.CLIENT_STARTED.register(ItemClientInit::setup); //this was for manually adding painting item models via code
         EntityClientInit.setup();

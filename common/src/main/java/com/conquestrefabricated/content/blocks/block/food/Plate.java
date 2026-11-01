@@ -43,7 +43,8 @@ public class Plate extends CakeBlock implements PropertyVariant {
     protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 1.0D, 16.0D);
 
     public Plate(Properties properties) {
-        super(((BlockSettingsAccessor)properties).setCustomOffsetter(CustomOffsetType.LAYER_XYZ).offsetType(OffsetType.NONE).dynamicShape());
+        // forceSolidOn: plates, cups and glasses, which flowing water would otherwise wash away (see Props#forceSolid)
+        super(((BlockSettingsAccessor)properties).setCustomOffsetter(CustomOffsetType.LAYER_XYZ).offsetType(OffsetType.NONE).dynamicShape().forceSolidOn());
         this.registerDefaultState(this.stateDefinition.any().setValue(BITES, Integer.valueOf(6)).setValue(OFFSET_TOGGLE, false));
     }
 

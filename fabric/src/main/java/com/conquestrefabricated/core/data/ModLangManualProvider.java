@@ -207,7 +207,7 @@ public class ModLangManualProvider extends FabricLanguageProvider {
         translationBuilder.add("container.conquest.cauldron.empty", "Empty");
         translationBuilder.add("container.conquest.cauldron.water", "Water: %s/3");
         translationBuilder.add("container.conquest.cauldron.sea_water", "Sea water: %s/3");
-        translationBuilder.add("container.conquest.packing_box", "Packing Box");
+        translationBuilder.add("container.conquest.packing_box", "Container");
         translationBuilder.add("container.conquest.cauldron.slot.ingredient", "Ingredient");
         translationBuilder.add("container.conquest.cauldron.slot.ingredient.hint", "Up to three. A recipe uses one of each.");
         translationBuilder.add("container.conquest.cauldron.slot.fuel", "Fuel");

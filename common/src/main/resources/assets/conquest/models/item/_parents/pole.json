@@ -3,9 +3,9 @@
 	"credit": "Made with Blockbench",
 	"parent": "item/handheld",
 	"textures": {
-		"1": "entity/trident/twisted_spear",
-		"particle": "entity/trident/twisted_spear",
-		"layer0": "entity/trident/twisted_spear"
+		"1": "#layer0",
+		"particle": "#layer0",
+		"layer0": "#layer0"
 	},
 	"display": {
 		"thirdperson_righthand": {

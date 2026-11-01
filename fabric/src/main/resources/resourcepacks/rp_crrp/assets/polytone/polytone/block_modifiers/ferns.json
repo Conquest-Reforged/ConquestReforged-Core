@@ -1,0 +1,19 @@
+{
+    "targets": [
+        "minecraft:fern",
+        "minecraft:large_fern",
+        "conquest:fern",
+        "conquest:fern_1",
+        "conquest:fern_2",
+        "conquest:large_fern",
+        "conquest:large_fern_1",
+        "conquest:large_fern_2",
+        "conquest:large_fern_3",
+        "conquest:thick_fern"
+    ],
+    "colormap": {
+        "x_axis": "biome_id",
+        "y_axis": "(POS_Y + 64 + 4 * (rand() - 0.5)) / 512",
+        "biome_id_mapper": "polytone:biome_mapper"
+    }
+}

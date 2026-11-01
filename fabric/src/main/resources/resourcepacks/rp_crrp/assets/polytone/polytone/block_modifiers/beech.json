@@ -1,0 +1,13 @@
+{
+    "targets": [
+        "conquest:beech_tree_ground_leaves",
+        "conquest:beech_tree_leaves",
+        "conquest:dark_beech_tree_ground_leaves",
+        "conquest:dark_beech_tree_leaves"
+    ],
+    "colormap": {
+        "x_axis": "biome_id",
+        "y_axis": "(POS_Y + 64 + 4 * (rand() - 0.5)) / 512",
+        "biome_id_mapper": "polytone:biome_mapper"
+    }
+}

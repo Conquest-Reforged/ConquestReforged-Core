@@ -57,6 +57,7 @@ public final class TreeFelling {
     }
 
     public static void register() {
+        TreeFellingParticles.register();
         BlockEvent.BREAK.register((level, pos, state, player, xp) ->
                 level instanceof ServerLevel serverLevel && fell(serverLevel, pos, state, player)
                         ? EventResult.interruptFalse() : EventResult.pass());
