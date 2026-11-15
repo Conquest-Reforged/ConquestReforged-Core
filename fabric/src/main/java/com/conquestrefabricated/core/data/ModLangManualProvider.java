@@ -199,6 +199,13 @@ public class ModLangManualProvider extends FabricLanguageProvider {
         translationBuilder.add("tooltip.conquest.freshness.ageing", "Ageing (%s%% left)");
         translationBuilder.add("tooltip.conquest.freshness.stale", "Stale (%s%% left)");
         translationBuilder.add("tooltip.conquest.freshness.nearly_rotten", "Nearly rotten (%s%% left)");
+        translationBuilder.add("tooltip.conquest.seedling.potted", "In %s, in a %s");
+        translationBuilder.add("tooltip.conquest.seedling.grown", "Ready to plant");
+        translationBuilder.add("tooltip.conquest.seedling.dry", "Dry: water it to grow (%s%% grown)");
+        translationBuilder.add("tooltip.conquest.seedling.growing", "Growing: %s%% (%s days to go)");
+        translationBuilder.add("tooltip.conquest.seedling.water", "Water for %s more days");
+        translationBuilder.add("message.conquest.seedling.salt_water", "Salt water would kill the seedling");
+        translationBuilder.add("message.conquest.seedling.not_grown", "Not ready to plant yet (%s%% grown)");
         translationBuilder.add("options.conquest.spoilage", "Food Spoilage");
         translationBuilder.add("options.conquest.spoilage.tooltip", "Toggle on to make food go off over time. Toggle off to stop it; food that has already aged keeps its freshness.");
         translationBuilder.add("message.conquest.soaking.too_far_gone", "That is too far gone to cure");

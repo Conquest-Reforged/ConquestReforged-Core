@@ -12,6 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
@@ -50,6 +52,11 @@ public class LeavesGroundFruit extends CropBlock {
     public static final IntegerProperty LAYER = BlockStateProperties.LAYERS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private final ItemLike fruit;
+
+    /** What it bears: picked when ripe, and dropped if it is broken ripe (see LeafDrops). */
+    public ItemLike fruit() {
+        return fruit;
+    }
 
     public LeavesGroundFruit(Props props) {
         super(props
@@ -166,6 +173,7 @@ public class LeavesGroundFruit extends CropBlock {
                 state = state.setValue(AGE, 0);
                 level.setBlock(blockPos, state, 3);
                 this.dropFruit(level, blockPos, state);
+                level.playSound(null, blockPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
                 return InteractionResult.SUCCESS;
 
             }

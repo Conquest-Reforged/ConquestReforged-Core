@@ -40,6 +40,27 @@ public interface Option<T> {
         }
     }
 
+    /** A number, edited in the config file only (there is no screen widget for it). */
+    class DoubleOption extends BaseOption<Double> {
+        public DoubleOption(String key, double defaultValue) {
+            super(key, defaultValue);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            return new JsonPrimitive(get());
+        }
+
+        @Override
+        public void fromJson(JsonElement json) throws JsonParseException {
+            if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
+                set(json.getAsDouble());
+            } else {
+                throw new JsonParseException("Json must be a number");
+            }
+        }
+    }
+
     class BooleanOption extends BaseOption<Boolean> {
         public BooleanOption(String key, Boolean defaultValue) {
             super(key, defaultValue);

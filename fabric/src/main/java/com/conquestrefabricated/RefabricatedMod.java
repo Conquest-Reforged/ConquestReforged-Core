@@ -64,6 +64,7 @@ public class RefabricatedMod implements ModInitializer {
         com.conquestrefabricated.content.treefelling.TreeFelling.register();
         com.conquestrefabricated.content.fuel.fabric.WoodFuel.register();
         com.conquestrefabricated.content.spoilage.fabric.SpoilageInit.register();
+        com.conquestrefabricated.content.treefarming.fabric.TreeFarmingInit.register();
         TileRegistrar.entities();
         EntityCommonInit.entities();
         ParticleRegistrarEvent.onIParticleTypeRegistration();

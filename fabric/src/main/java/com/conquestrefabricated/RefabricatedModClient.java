@@ -127,6 +127,7 @@ public class RefabricatedModClient implements ClientModInitializer {
 
         StationInit.registerClient();
         com.conquestrefabricated.content.spoilage.fabric.SpoilageInit.registerClient();
+        com.conquestrefabricated.content.treefarming.fabric.TreeFarmingInit.registerClient();
         ArmsStationInit.registerClient();
         CraftingToolsInit.registerClient();
         LoomStationInit.registerClient();

@@ -72,7 +72,7 @@ public class ModLootTableProvider extends FabricBlockLootSubProvider {
                 dropSelf(block);
             }
             else if (block instanceof LeavesBlock || block instanceof LeavesFruit) {
-                add(block, leafDrops(block, saplingOf(props.get(block))));
+                add(block, leafDrops(block));
             }
             else if (isBranch(block, parent)) {
                 // Branches are twigs, not timber: a few sticks whatever shape or family they are in.
@@ -134,30 +134,14 @@ public class ModLootTableProvider extends FabricBlockLootSubProvider {
                 || block instanceof Bed || block instanceof Plough || block instanceof PotteryWheel);
     }
 
-    /** The sapling a leaf block was declared with, or null if it has none. */
-    private static Block saplingOf(Props props) {
-        if (props == null) {
-            return null;
-        }
-        ItemLike sapling = props.getOrDefault("sapling", ItemLike.class, null);
-        if (sapling == null || sapling.asItem() == Items.AIR) {
-            return null;
-        }
-        Block block = Block.byItem(sapling.asItem());
-        return block == Blocks.AIR ? null : block;
-    }
-
     /**
-     * Leaves drop themselves only to shears or silk touch. Otherwise they give the odd sapling and the
-     * odd stick, as vanilla's do, but never apples: trees that bear fruit do so on their own.
+     * Leaves drop themselves only to shears or silk touch. Otherwise they give the odd stick, as vanilla's do,
+     * but never a sapling or fruit: seeds and ripe fruit are added when the table loads (tree farming's
+     * LeafDrops), and a tree is grown from its seed. A leaf block's {@code sapling} prop no longer drops.
      */
-    private LootTable.Builder leafDrops(Block leaves, Block sapling) {
+    private LootTable.Builder leafDrops(Block leaves) {
         Holder<Enchantment> fortune = this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
-        LootPoolEntryContainer.Builder<?> saplingEntry = sapling == null
-                ? EmptyLootItem.emptyItem()
-                : this.applyExplosionCondition(leaves, LootItem.lootTableItem(sapling))
-                        .when(BonusLevelTableCondition.bonusLevelFlatChance(fortune, NORMAL_LEAVES_SAPLING_CHANCES));
-        return this.createSilkTouchOrShearsDispatchTable(leaves, saplingEntry)
+        return this.createSilkTouchOrShearsDispatchTable(leaves, EmptyLootItem.emptyItem())
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(this.doesNotHaveShearsOrSilkTouch())

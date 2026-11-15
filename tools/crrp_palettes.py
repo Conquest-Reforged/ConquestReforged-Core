@@ -86,20 +86,22 @@ ALPINE_SKY_FROM, ALPINE_SKY_TO = 140, 220
 # Arborea's older biomes: their own column from now on, with the colours of the column they shared (the last number).
 # The water biomes (river_1 on) start from the column the river and the ocean shared, and differ from it only in water.
 OLDER = [("marsh", 64), ("beech_forest", 65), ("pine_forest", 66), ("heathland", 67), ("lake", 68), ("frozen_lake", 69),
-         ("river_1", 96), ("river_2", 97), ("lake_1", 98), ("lake_2", 99), ("pool_1", 100), ("shallows_1", 101)]
+         ("river_1", 96), ("river_2", 97), ("lake_1", 98), ("lake_2", 99), ("pool_1", 100), ("shallows_1", 101),
+         ("shallows_2", 102), ("pool_2", 103)]
 SHARED = {"marsh": 6, "beech_forest": 8, "pine_forest": 8, "heathland": 15, "lake": 44, "frozen_lake": 44,
-          "river_1": 44, "river_2": 44, "lake_1": 44, "lake_2": 44, "pool_1": 44, "shallows_1": 44}
-# minecraft:river shared the ocean's column until the user gave it silt water (2026-10-31). ArdaCraft's river column
-# was free in CRRP, so it is the river's own now, holding what the ocean's does in every map but water.
+          "river_1": 44, "river_2": 44, "lake_1": 44, "lake_2": 44, "pool_1": 44, "pool_2": 44, "shallows_1": 44,
+          "shallows_2": 44}
+# minecraft:river has ArdaCraft's river column, which was free in CRRP, holding what the ocean's does in every map. It
+# had silt water for a day (2026-10-31), which looked off in default worlds (the user, 2026-11-01). Silt is river_1's.
 RIVER_COLUMN, OCEAN_COLUMN = 36, 44
 # Water on Arborea's biomes, by biome or family (per the user, 2026-10-31). No change with height, as in ArdaCraft; the
 # mixed families' colours are what it shows on streams beside that land, and streams take the land's biome.
 WATER_COLOURS = {
     "river_1": "#857c6d", "river_2": "#8a969f", "lake_1": "#264a53", "lake_2": "#8fabac", "pool_1": "#979a29",
-    "shallows_1": "#8a969f",
+    "pool_2": "#504e47", "shallows_1": "#8a969f", "shallows_2": "#becbcb",
     "temperate_forest": "#535b5d", "beech_forest": "#535b5d", "temperate_grassland": "#565b69",
     "coastal_sand": "#6e757d", "coastal_grassland": "#6e757d", "riparian": "#787264",
-    "boreal_bog": "#5a6c5f", "marsh": "#545249", "boreal_forest": "#5f6f6b", "pine_forest": "#5f6f6b",
+    "boreal_bog": "#5a6c5f", "marsh": "#786b54", "boreal_forest": "#5f6f6b", "pine_forest": "#5f6f6b",
     "heath": "#6c847b", "heathland": "#6c847b", "alpine_grassland": "#7c8688", "alpine_peaks": "#7c8688",
     "alpine_scree": "#7c8688", "alpine_rock": "#7c8688", "lake": "#424652", "frozen_lake": "#424652",
 }
@@ -315,7 +317,6 @@ def main():
     water = rgb(water_path)
     for name, column in OLDER + [(name, column) for name, column, _, _ in PALETTES]:
         water[:, column] = hex_colour(WATER_COLOURS[name if name in WATER_COLOURS else re.sub(r"_\d+$", "", name)])
-    water[:, RIVER_COLUMN] = hex_colour(WATER_COLOURS["river_1"])
     save(water, water_path)
     for sky in ("overworld_fog.png", "overworld_sky.png"):
         path = os.path.join(POLY, "dimension_effects", sky)
@@ -375,14 +376,19 @@ def main():
             json.dump({"targets": targets, "colormap": {"x_axis": "biome_id", "y_axis": Y_AXIS,
                                                         "biome_id_mapper": "polytone:biome_mapper"}}, f, indent=4)
         print(f"{family}: {len(targets)} blocks, ArdaCraft's {ac_family} colours")
-    # ---- the river's own column
+    # ---- the river's own column, and biomes a block map leaves black (cherry grove, which ArdaCraft's maps and CRRP's
+    # grasses never filled): a black column draws a black block, so those take plains' colours
     for folder, _, files in os.walk(POLY):
         for f in files:
             if f.endswith(".json") and "polytone:biome_mapper" in open(os.path.join(folder, f), encoding="utf-8").read():
                 path = os.path.join(folder, f[:-5] + ".png")
-                if f != "water.json" and os.path.exists(path):
+                if os.path.exists(path):
                     image = rgb(path)
                     image[:, RIVER_COLUMN] = image[:, OCEAN_COLUMN]
+                    if os.path.basename(folder) == "block_modifiers":
+                        for column in set(mapper.values()):
+                            if not image[:, column].any():
+                                image[:, column] = image[:, mapper["minecraft:plains"]]
                     save(image, path)
     optifine = os.path.join(os.path.dirname(os.path.dirname(POLY)), "minecraft", "optifine", "colormap")
     for name in RETIRED_OPTIFINE:
