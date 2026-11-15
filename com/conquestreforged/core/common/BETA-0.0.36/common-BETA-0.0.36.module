@@ -1,0 +1,119 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.conquestreforged.core",
+    "module": "common",
+    "version": "BETA-0.0.36",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.150.0+26.1.2"
+          }
+        },
+        {
+          "group": "dev.architectury",
+          "module": "architectury",
+          "version": {
+            "requires": "20.0.4"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "common-BETA-0.0.36-dev.jar",
+          "url": "common-BETA-0.0.36-dev.jar",
+          "size": 9451130,
+          "sha512": "70c24c8e74d65c97ab557160459f9389a69cc0068a19e29280ca4141ff2a853a5bdf00c7231d3149647d1bc465ab266114feb3b36a40f0e10fdfab599c5ae352",
+          "sha256": "e5a80cff7839145037ac5643a06b728ffcf9d98714251ce4b88532df3b215aac",
+          "sha1": "7a4bbb251abf3948386b0915bb52256d4318477c",
+          "md5": "15e8023f2395048ecdee2f180d1defce"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.19.3"
+          }
+        },
+        {
+          "group": "net.fabricmc.fabric-api",
+          "module": "fabric-api",
+          "version": {
+            "requires": "0.150.0+26.1.2"
+          }
+        },
+        {
+          "group": "dev.architectury",
+          "module": "architectury",
+          "version": {
+            "requires": "20.0.4"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "common-BETA-0.0.36-dev.jar",
+          "url": "common-BETA-0.0.36-dev.jar",
+          "size": 9451130,
+          "sha512": "70c24c8e74d65c97ab557160459f9389a69cc0068a19e29280ca4141ff2a853a5bdf00c7231d3149647d1bc465ab266114feb3b36a40f0e10fdfab599c5ae352",
+          "sha256": "e5a80cff7839145037ac5643a06b728ffcf9d98714251ce4b88532df3b215aac",
+          "sha1": "7a4bbb251abf3948386b0915bb52256d4318477c",
+          "md5": "15e8023f2395048ecdee2f180d1defce"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "common-BETA-0.0.36-sources.jar",
+          "url": "common-BETA-0.0.36-sources.jar",
+          "size": 8555620,
+          "sha512": "20588244933fc4cac167836f7b810454f2dcf53b051be6804e0fcce6150abfce578d4b4c2add9fd16239285affba5047e8350a518acb7a15665dbd4e897e4be0",
+          "sha256": "ac726045539f5db1c746b4c5cce7872817871f04cd18ef38094dc76df93af57b",
+          "sha1": "f8f7f640b358a9f5e87772821cb760dad8686036",
+          "md5": "9d0d944d999a7c74467240310e0f4c8f"
+        }
+      ]
+    }
+  ]
+}

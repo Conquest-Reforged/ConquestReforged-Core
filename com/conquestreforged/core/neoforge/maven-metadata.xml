@@ -3,8 +3,8 @@
   <groupId>com.conquestreforged.core</groupId>
   <artifactId>neoforge</artifactId>
   <versioning>
-    <latest>BETA-0.0.35</latest>
-    <release>BETA-0.0.35</release>
+    <latest>BETA-0.0.36</latest>
+    <release>BETA-0.0.36</release>
     <versions>
       <version>BETA-0.0.1</version>
       <version>BETA-0.0.2</version>
@@ -40,7 +40,8 @@
       <version>BETA-0.0.33</version>
       <version>BETA-0.0.34</version>
       <version>BETA-0.0.35</version>
+      <version>BETA-0.0.36</version>
     </versions>
-    <lastUpdated>20261021183009</lastUpdated>
+    <lastUpdated>20261115135043</lastUpdated>
   </versioning>
 </metadata>
