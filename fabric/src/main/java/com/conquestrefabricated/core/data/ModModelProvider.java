@@ -2300,7 +2300,8 @@ public class ModModelProvider extends FabricModelProvider {
 
                 map.select(layer, down, Direction.NORTH,
                         BlockModelGenerators.plainVariant(activeModel)
-                                .with(OffsetVariantSetting.xOffset(offset)));
+                                .with(OffsetVariantSetting.xOffset(offset))
+                                .with(OffsetVariantSetting.zOffset(offset)));
 
                 map.select(layer, down, Direction.EAST,
                         BlockModelGenerators.plainVariant(activeModel)
