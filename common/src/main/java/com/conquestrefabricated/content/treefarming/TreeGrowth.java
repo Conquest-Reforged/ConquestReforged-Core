@@ -23,9 +23,22 @@ public interface TreeGrowth {
      */
     Outcome grow(ServerLevel level, BlockPos base, String species, int stage, Rotation rotation, @Nullable String previous, long seed);
 
+    /**
+     * Grows the tree at {@code base} part of the way into {@code stage}, block by block: the steps after the first
+     * {@code from} up to {@code progress} (0 to 1) of the stage. Without a provider that grows block by block, the whole
+     * tree at once.
+     */
+    default Progress step(ServerLevel level, BlockPos base, String species, int stage, Rotation rotation, @Nullable String previous,
+                          long seed, int from, double progress) {
+        Outcome outcome = grow(level, base, species, stage, rotation, previous, seed);
+        return new Progress(outcome.result(), outcome.schematic(), 1, 1);
+    }
+
     enum Result {
         /** The tree stands at its new stage. */
         GROWN,
+        /** Partway into its new stage, block by block. */
+        GROWING,
         /** Something is in the way of its trunk or branches: try again later. */
         BLOCKED,
         /** Part of where it would grow isn't loaded: try again soon. */
@@ -41,6 +54,14 @@ public interface TreeGrowth {
         public static Outcome of(Result result) {
             return new Outcome(result, null);
         }
+    }
+
+    /**
+     * @param schematic the tree growing (or grown)
+     * @param applied   steps of the stage now done
+     * @param total     steps the stage has
+     */
+    record Progress(Result result, @Nullable String schematic, int applied, int total) {
     }
 
     TreeGrowth NONE = new TreeGrowth() {

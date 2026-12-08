@@ -79,6 +79,25 @@ public class PottingRecipe extends ShapelessRecipe {
         return species;
     }
 
+    /** The potting recipe for {@code species}, or null if none grows it. */
+    public static @org.jetbrains.annotations.Nullable PottingRecipe forSpecies(net.minecraft.server.MinecraftServer server, String species) {
+        for (net.minecraft.world.item.crafting.RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof PottingRecipe potting && potting.species.equals(species)) {
+                return potting;
+            }
+        }
+        return null;
+    }
+
+    /** Every species a potting recipe grows. */
+    public static java.util.stream.Stream<String> species(net.minecraft.server.MinecraftServer server) {
+        return server.getRecipeManager().getRecipes().stream()
+                .filter(holder -> holder.value() instanceof PottingRecipe)
+                .map(holder -> ((PottingRecipe) holder.value()).species)
+                .distinct()
+                .sorted();
+    }
+
     public Holder<Block> sapling() {
         return sapling;
     }

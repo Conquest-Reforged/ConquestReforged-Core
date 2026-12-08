@@ -80,6 +80,55 @@ final class ArboreaTreeGrowth implements TreeGrowth {
         return Outcome.of(Result.MISSING);
     }
 
+    @Override
+    public Progress step(ServerLevel level, BlockPos base, String species, int stage, Rotation rotation, @Nullable String previous,
+                         long seed, int from, double progress) {
+        CompoundTag request = growRequest(base, species, stage, rotation, previous, seed);
+        request.putInt("from", from);
+        request.putDouble("progress", progress);
+        for (BiFunction<ServerLevel, CompoundTag, CompoundTag> provider : providers()) {
+            CompoundTag answer = ask(provider, level, request);
+            if (answer == null) {
+                continue;
+            }
+            Result result = result(answer);
+            if (result == Result.MISSING) {
+                continue;
+            }
+            String schematic = answer.getStringOr("schematic", "");
+            if (!answer.contains("total")) {
+                // An Arborea from before block-by-block growth: it grew the whole tree at once.
+                return new Progress(result, schematic.isEmpty() ? null : schematic, 1, 1);
+            }
+            return new Progress(result, schematic.isEmpty() ? null : schematic, answer.getIntOr("applied", from), answer.getIntOr("total", 0));
+        }
+        return new Progress(Result.MISSING, null, from, 0);
+    }
+
+    private static CompoundTag growRequest(BlockPos base, String species, int stage, Rotation rotation, @Nullable String previous, long seed) {
+        CompoundTag request = new CompoundTag();
+        request.putString("op", "grow");
+        request.putString("species", species);
+        request.putInt("stage", stage);
+        request.putInt("x", base.getX());
+        request.putInt("y", base.getY());
+        request.putInt("z", base.getZ());
+        request.putString("rotation", rotation.getSerializedName());
+        request.putLong("seed", seed);
+        if (previous != null && !previous.isEmpty()) {
+            request.putString("previous", previous);
+        }
+        return request;
+    }
+
+    private static Result result(CompoundTag answer) {
+        try {
+            return Result.valueOf(answer.getStringOr("result", "missing").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return Result.MISSING;
+        }
+    }
+
     private static @Nullable CompoundTag ask(BiFunction<ServerLevel, CompoundTag, CompoundTag> provider, ServerLevel level, CompoundTag request) {
         try {
             return provider.apply(level, request.copy());
