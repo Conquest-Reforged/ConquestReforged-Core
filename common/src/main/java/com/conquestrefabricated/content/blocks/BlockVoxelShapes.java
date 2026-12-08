@@ -1,7 +1,9 @@
 package com.conquestrefabricated.content.blocks;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -304,4 +306,58 @@ public class BlockVoxelShapes {
 
         return buffer[0];
     }
+
+    // ---- beams and boards merged from Conquest: Architects (its VoxelShapes, in pixels) ----
+
+    /** A box of the given width/depth centred on the block, shifted by the offsets (Architects' way of giving shapes). */
+    public static VoxelShape centredBox(double width, double height, double depth, double offsetX, double offsetY, double offsetZ) {
+        double minX = 8.0 - width / 2.0 + offsetX;
+        double minZ = 8.0 - depth / 2.0 + offsetZ;
+        return Block.box(minX, offsetY, minZ, 8.0 + width / 2.0 + offsetX, offsetY + height, 8.0 + depth / 2.0 + offsetZ);
+    }
+
+    /** One {@link #centredBox} per facing; the north box is as given, the others are turned with it. */
+    public static Map<Direction, VoxelShape> centredNSEWShapes(double width, double height, double depth, double offsetX, double offsetY, double offsetZ) {
+        Map<Direction, VoxelShape> map = new EnumMap<>(Direction.class);
+        map.put(Direction.NORTH, centredBox(width, height, depth, offsetX, offsetY, offsetZ));
+        map.put(Direction.EAST, centredBox(depth, height, width, -offsetZ, offsetY, offsetX));
+        map.put(Direction.SOUTH, centredBox(width, height, depth, -offsetX, offsetY, -offsetZ));
+        map.put(Direction.WEST, centredBox(depth, height, width, offsetZ, offsetY, -offsetX));
+        return map;
+    }
+
+    public static final VoxelShape diagonalBoardShape = centredBox(15.5, 16.0, 15.5, 0.25, 0.0, 0.25);
+    /** Quarter slabs: bottom, middle, top. */
+    public static final List<VoxelShape> quarterSlabShapes = List.of(
+            centredBox(16.0, 4.0, 16.0, 0.0, 0.0, 0.0),
+            centredBox(16.0, 4.0, 16.0, 0.0, 6.0, 0.0),
+            centredBox(16.0, 4.0, 16.0, 0.0, 12.0, 0.0));
+
+    public static final Map<Direction, VoxelShape> horizontalSideBeamShapes = centredNSEWShapes(16.0, 4.0, 6.0, 0.0, 0.0, 5.0);
+    public static final Map<Direction, VoxelShape> shallowDiagonalBeamShapes = centredNSEWShapes(4.0, 4.0, 16.0, 0.0, 0.0, 0.0);
+    public static final Map<Direction, VoxelShape> shallowDiagonalSideBeamShapes = centredNSEWShapes(16.0, 4.0, 3.95, 0.0, 0.0, 6.0);
+    public static final Map<Direction, VoxelShape> cornerShallowDiagonalBeamShapes = centredNSEWShapes(16.0, 4.0, 16.0, 0.0, 0.0, 0.0);
+    public static final Map<Direction, VoxelShape> diagonalSideBeamShapes = centredNSEWShapes(16.0, 16.0, 3.95, 0.0, 0.0, 6.0);
+    public static final Map<Direction, VoxelShape> halfDiagonalSideBeamShapes = centredNSEWShapes(16.0, 8.0, 3.95, 0.0, 0.0, 6.0);
+
+    public static final List<VoxelShape> halfBlockShapes = List.of(slabShape.get(0), slabShape.get(0), slabShape.get(1), slabShape.get(1));
+    public static final List<VoxelShape> halfDiagonalBeamShapes = List.of(
+            centredBox(4.0, 8.0, 16.0, 0.0, 0.0, 0.0),
+            centredBox(16.0, 8.0, 4.0, 0.0, 0.0, 0.0),
+            centredBox(4.0, 8.0, 16.0, 0.0, 8.0, 0.0),
+            centredBox(16.0, 8.0, 4.0, 0.0, 8.0, 0.0));
+    public static final List<VoxelShape> diagonalBeamShapes = List.of(
+            centredBox(4.0, 16.0, 16.0, 0.0, 0.0, 0.0), cubePartialShape.get(0),
+            centredBox(16.0, 16.0, 4.0, 0.0, 0.0, 0.0), cubePartialShape.get(0),
+            centredBox(4.0, 16.0, 16.0, 0.0, 0.0, 0.0), cubePartialShape.get(0),
+            centredBox(16.0, 16.0, 4.0, 0.0, 0.0, 0.0), cubePartialShape.get(0));
+    public static final List<VoxelShape> steeperDiagonalBeamShapes = List.of(
+            centredBox(4.0, 16.0, 8.0, 0.0, 0.0, 4.0),
+            centredBox(8.0, 16.0, 8.0, -4.0, 0.0, 4.0),
+            centredBox(8.0, 16.0, 4.0, -4.0, 0.0, 0.0),
+            centredBox(8.0, 16.0, 8.0, -4.0, 0.0, -4.0),
+            centredBox(4.0, 16.0, 8.0, 0.0, 0.0, -4.0),
+            centredBox(8.0, 16.0, 8.0, 4.0, 0.0, -4.0),
+            centredBox(8.0, 16.0, 4.0, 4.0, 0.0, 0.0),
+            centredBox(8.0, 16.0, 8.0, 4.0, 0.0, 4.0));
 }

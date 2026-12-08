@@ -5,6 +5,7 @@ import com.conquestrefabricated.content.blocks.block.arch.ArchSmall;
 import com.conquestrefabricated.content.blocks.block.arch.ArchSmallHalf;
 import com.conquestrefabricated.content.blocks.block.arch.ArchTwoMeter;
 import com.conquestrefabricated.content.blocks.block.arch.ArchTwoMeterHalf;
+import com.conquestrefabricated.content.blocks.block.beam.BeamDiagonals;
 import com.conquestrefabricated.content.blocks.block.beam.*;
 import com.conquestrefabricated.content.blocks.block.classical.*;
 import com.conquestrefabricated.content.blocks.block.decor.DoorFrameLintels;
@@ -85,7 +86,8 @@ public class BlockTypeLists {
             Stairs.class);
     public static TypeList floorCeilingPatternShapesVanilla = floorCeilingPatternShapes.remove(Cube.class);
 
-    public static TypeList strippedLogShapes = TypeList.of(Log.class, Bark.class, WallUniqueTexture.class, BeamPillar.class, BeamSlabLessLayers.class, BeamSlabQuarter.class, BeamSlabCorner.class, BeamSlabEighth.class, VerticalSlabCorner.class, VerticalSlabExtendable.class, VerticalCornerExtendable.class, VerticalQuarterExtendable.class, Stairs.class, BeamHorizontal.class, BeamVertical.class, DoorFrameLintels.class, DoorFramePost.class, Lintels.class, Posts.class, BeamBoards.class);
+    public static TypeList strippedLogShapes = TypeList.of(Log.class, Bark.class, WallUniqueTexture.class, BeamPillar.class, BeamSlabLessLayers.class, BeamSlabQuarter.class, BeamSlabCorner.class, BeamSlabEighth.class, VerticalSlabCorner.class, VerticalSlabExtendable.class, VerticalCornerExtendable.class, VerticalQuarterExtendable.class, Stairs.class, BeamHorizontal.class, BeamVertical.class, DoorFrameLintels.class, DoorFramePost.class, Lintels.class, Posts.class, BeamBoards.class)
+            .addAll(BeamDiagonals.TYPES);
     public static TypeList strippedLogVanillaShapes = strippedLogShapes.removeAll(Log.class, Bark.class);
 
     public static TypeList logShapes = TypeList.of(Log.class, Bark.class, BranchLarge.class, LogPillar.class, Branch.class, BranchSmall.class, Stump.class, SlabLessLayers.class, SlabQuarter.class, SlabCorner.class, SlabEighth.class, VerticalSlabCorner.class, VerticalSlabExtendable.class, VerticalCornerExtendable.class, LogVerticalQuarter.class, LogVerticalQuarterStump.class, Stairs.class);

@@ -96,7 +96,7 @@ minecraft:brown_mushroom_block
 minecraft:red_mushroom_block
 minecraft:mushroom_stem
 conquest:brown_mushroom
-conquest:red_mushroom
+conquest:red_agaric
 conquest:morel_mushrooms
 conquest:brittlegill_mushrooms
 conquest:birch_polypore

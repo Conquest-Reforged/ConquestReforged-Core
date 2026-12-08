@@ -27,12 +27,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
                 @Model(name = "block/%s_beam_support_1", template = "block/parent_beam_support_1"),
                 @Model(name = "block/%s_beam_support_2", template = "block/parent_beam_support_2"),
                 @Model(name = "block/%s_beam_support_3", template = "block/parent_beam_support_3"),
-                @Model(name = "block/%s_beam_support_bottom", template = "block/parent_beam_support_bottom")
+                @Model(name = "block/%s_beam_support_bottom", template = "block/parent_beam_support_bottom"),
+                @Model(name = "block/%s_beam_vertical_extension_down", template = "block/parent_beam_vertical_extension_down"),
+                @Model(name = "block/%s_beam_vertical_extension_up", template = "block/parent_beam_vertical_extension_up"),
+                @Model(name = "block/%s_beam_vertical_extension_both", template = "block/parent_beam_vertical_extension_both")
         }
 )
 public class BeamVertical extends HorizontalDirectionalShape {
 
-    public static final IntegerProperty TOGGLE = IntegerProperty.create("toggle", 1, 6);
+    /**
+     * 1 post, 2-6 post with arms and braces, 7-9 post running 8 px on into the block below, above or both
+     * (the extensions of Conquest: Architects' vertical beam).
+     */
+    public static final IntegerProperty TOGGLE = IntegerProperty.create("toggle", 1, 9);
 
     private static final VoxelShape SHAPE_WEST_OFF = Block.box(0.0D, 0.0D, 5.0D, 4.0D, 16.0D, 11.0D);
     private static final VoxelShape SHAPE_EAST_OFF = Block.box(12.0D, 0.0D, 5.0D, 16.0D, 16.0D, 11.0D);
@@ -53,7 +60,7 @@ public class BeamVertical extends HorizontalDirectionalShape {
 
     @Override
     public VoxelShape getShape(BlockState state) {
-        if (state.getValue(TOGGLE) == 1) {
+        if (state.getValue(TOGGLE) == 1 || state.getValue(TOGGLE) >= 7) {
             return switch (state.getValue(DIRECTION)) {
                 case SOUTH -> SHAPE_SOUTH_OFF;
                 case WEST -> SHAPE_EAST_OFF;

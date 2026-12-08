@@ -8,6 +8,7 @@ import com.conquestrefabricated.content.blocks.block.arch.ArchSmallHalf;
 import com.conquestrefabricated.content.blocks.block.arch.ArchTwoMeter;
 import com.conquestrefabricated.content.blocks.block.arch.ArchTwoMeterHalf;
 import com.conquestrefabricated.content.blocks.block.beam.BeamBoards;
+import com.conquestrefabricated.content.blocks.block.beam.BeamDiagonals;
 import com.conquestrefabricated.content.blocks.block.decor.DoorFrameLintels;
 import com.conquestrefabricated.content.blocks.block.decor.DoorFramePost;
 import com.conquestrefabricated.content.blocks.block.decor.Lintels;
@@ -213,6 +214,82 @@ public class ModModelProvider extends FabricModelProvider {
                 }
                 if (block instanceof LogVerticalQuarterStump) {
                     registerVerticalQuarterStump(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.Diagonal) {
+                    registerBeamDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.DiagonalSide) {
+                    registerBeamDiagonalSide(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HalfDiagonal) {
+                    registerBeamHalfDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HalfDiagonalSide) {
+                    registerBeamHalfDiagonalSide(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.SteeperDiagonal) {
+                    registerBeamSteeperDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.SteeperDiagonalSide) {
+                    registerBeamSteeperDiagonalSide(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.ShallowDiagonal) {
+                    registerBeamShallowDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.ShallowDiagonalSide) {
+                    registerBeamShallowDiagonalSide(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.CornerShallowDiagonal) {
+                    registerBeamCornerShallowDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.CornerHalfDiagonal) {
+                    registerBeamCornerHalfDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HorizontalDiagonal) {
+                    registerBeamHorizontalDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HorizontalHalfDiagonal) {
+                    registerBeamHorizontalHalfDiagonal(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.DiagonalLintel) {
+                    registerBeamDiagonalLintel(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HalfDiagonalLintel) {
+                    registerBeamHalfDiagonalLintel(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.DiagonalBoard) {
+                    registerBeamDiagonalBoard(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HalfDiagonalBoard) {
+                    registerBeamHalfDiagonalBoard(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.SteeperDiagonalBoard) {
+                    registerBeamSteeperDiagonalBoard(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.HorizontalSideBeam) {
+                    registerBeamHorizontalSideBeam(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamDiagonals.SideBeam) {
+                    registerBeamSideBeam(blockStateModelGenerator, block, blockData);
                     return;
                 }
                 if (block instanceof BeamBoards) {
@@ -542,6 +619,9 @@ public class ModModelProvider extends FabricModelProvider {
         Identifier identifierSupport1 = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_support_1")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "_beam_support_1", textureMap, blockStateModelGenerator.modelOutput);
         Identifier identifierSupport2 = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_support_2")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "_beam_support_2", textureMap, blockStateModelGenerator.modelOutput);
         Identifier identifierSupportBottom = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_support_bottom")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "_beam_support_bottom", textureMap, blockStateModelGenerator.modelOutput);
+        Identifier identifierExtensionDown = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_vertical_extension_down")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "_beam_vertical_extension_down", textureMap, blockStateModelGenerator.modelOutput);
+        Identifier identifierExtensionUp = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_vertical_extension_up")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "_beam_vertical_extension_up", textureMap, blockStateModelGenerator.modelOutput);
+        Identifier identifierExtensionBoth = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_vertical_extension_both")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "_beam_vertical_extension_both", textureMap, blockStateModelGenerator.modelOutput);
         //Create our item model
         registerTintedOrPlain(blockStateModelGenerator, block, identifierLayer2, blockData);
         //Setting up the blockState file
@@ -553,6 +633,9 @@ public class ModModelProvider extends FabricModelProvider {
                         .select(4, BlockModelGenerators.plainVariant(identifierSupport1))
                         .select(5, BlockModelGenerators.plainVariant(identifierSupport2))
                         .select(6, BlockModelGenerators.plainVariant(identifierSupportBottom))
+                        .select(7, BlockModelGenerators.plainVariant(identifierExtensionDown))
+                        .select(8, BlockModelGenerators.plainVariant(identifierExtensionUp))
+                        .select(9, BlockModelGenerators.plainVariant(identifierExtensionBoth))
                 )
                 .with(PropertyDispatch.modify(BlockStateProperties.HORIZONTAL_FACING).select(Direction.EAST, BlockModelGenerators.NOP).select(Direction.SOUTH, BlockModelGenerators.Y_ROT_90).select(Direction.WEST, BlockModelGenerators.Y_ROT_180).select(Direction.NORTH, BlockModelGenerators.Y_ROT_270)));
     }
@@ -755,6 +838,264 @@ public class ModModelProvider extends FabricModelProvider {
                         .select(4, 3, Direction.WEST, BlockModelGenerators.plainVariant(identifierBoardRight3).with(BlockModelGenerators.Y_ROT_270))
                 ));
 
+    }
+
+
+    // ---- Diagonal beams, side beams and boards (BeamDiagonals; cube templates in templates/beam_diagonals) ----
+    // Each kind's model depends on its own properties; facing turns it (y rotation) and the Polytone offset with it,
+    // so the offsets below are in the model's own, north-facing space.
+
+    private void registerBeamDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] straight = diagonalBeamModels(generator, block, blockData, "diagonal_beam", "_");
+        Identifier[] corner = diagonalBeamModels(generator, block, blockData, "diagonal_beam_corner", "_corner_");
+        registerDiagonalBeamItem(generator, block, blockData, "diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(ModBlockProperties.FACING_8, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, extension) -> facing8Variant((facing.isCorner() ? corner : straight)[extension - 1], facing, 0, 0, 0))));
+    }
+
+    private void registerBeamDiagonalSide(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] left = diagonalBeamModels(generator, block, blockData, "diagonal_side_beam_left", "_left_");
+        Identifier[] right = diagonalBeamModels(generator, block, blockData, "diagonal_side_beam_right", "_right_");
+        registerDiagonalBeamItem(generator, block, blockData, "diagonal_side_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.DOOR_HINGE, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, hinge, extension) -> facingVariant((hinge == DoorHingeSide.LEFT ? left : right)[extension - 1], facing, 0, 0, 0))));
+    }
+
+    private void registerBeamHalfDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "half_diagonal_beam_bottom", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "half_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, half, extension) -> facingVariant(models[extension - 1], facing, 0, half == Half.TOP ? 8 : 0, 0))));
+    }
+
+    private void registerBeamHalfDiagonalSide(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] left = diagonalBeamModels(generator, block, blockData, "half_diagonal_side_beam_left", "_left_");
+        Identifier[] right = diagonalBeamModels(generator, block, blockData, "half_diagonal_side_beam_right", "_right_");
+        registerDiagonalBeamItem(generator, block, blockData, "half_diagonal_side_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.DOOR_HINGE, BlockStateProperties.HALF, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, hinge, half, extension) -> facingVariant((hinge == DoorHingeSide.LEFT ? left : right)[extension - 1], facing, 0, half == Half.TOP ? 8 : 0, 0))));
+    }
+
+    /** Toggle off moves the beam to the other half of its two-block run: 8 px back, and across too on the corners. */
+    private void registerBeamSteeperDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] straight = diagonalBeamModels(generator, block, blockData, "steeper_diagonal_beam_back", "_");
+        Identifier[] corner = diagonalBeamModels(generator, block, blockData, "steeper_diagonal_beam_back_corner", "_corner_");
+        registerDiagonalBeamItem(generator, block, blockData, "steeper_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(ModBlockProperties.FACING_8, ModBlockProperties.EXTENSION_4, ModBlockProperties.TOGGLE_BOOLEAN)
+                        .generate((facing, extension, toggle) -> facing8Variant((facing.isCorner() ? corner : straight)[extension - 1], facing,
+                                toggle || !facing.isCorner() ? 0 : -8, 0, toggle ? 0 : -8))));
+    }
+
+    /** Toggle off moves the beam 8 px sideways, away from its hinge. */
+    private void registerBeamSteeperDiagonalSide(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] left = diagonalBeamModels(generator, block, blockData, "steeper_diagonal_side_beam_inner_left", "_left_");
+        Identifier[] right = diagonalBeamModels(generator, block, blockData, "steeper_diagonal_side_beam_inner_right", "_right_");
+        registerDiagonalBeamItem(generator, block, blockData, "steeper_diagonal_side_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.DOOR_HINGE, ModBlockProperties.EXTENSION_4, ModBlockProperties.TOGGLE_BOOLEAN)
+                        .generate((facing, hinge, extension, toggle) -> facingVariant((hinge == DoorHingeSide.LEFT ? left : right)[extension - 1], facing,
+                                toggle ? 0 : hinge == DoorHingeSide.LEFT ? 8 : -8, 0, 0))));
+    }
+
+    private void registerBeamShallowDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "shallow_diagonal_beam", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "shallow_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.EXTENSION_4, ModBlockProperties.PART_VERTICAL)
+                        .generate((facing, extension, part) -> facingVariant(models[extension - 1], facing, 0, quarterHeight(part), 0))));
+    }
+
+    private void registerBeamShallowDiagonalSide(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] left = diagonalBeamModels(generator, block, blockData, "shallow_diagonal_side_beam_left", "_left_");
+        Identifier[] right = diagonalBeamModels(generator, block, blockData, "shallow_diagonal_side_beam_right", "_right_");
+        registerDiagonalBeamItem(generator, block, blockData, "shallow_diagonal_side_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.DOOR_HINGE, ModBlockProperties.EXTENSION_4, ModBlockProperties.PART_VERTICAL)
+                        .generate((facing, hinge, extension, part) -> facingVariant((hinge == DoorHingeSide.LEFT ? left : right)[extension - 1], facing, 0, quarterHeight(part), 0))));
+    }
+
+    private void registerBeamCornerShallowDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "corner_shallow_diagonal_beam", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "corner_shallow_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.EXTENSION_4, ModBlockProperties.PART_VERTICAL)
+                        .generate((facing, extension, part) -> facingVariant(models[extension - 1], facing, 0, quarterHeight(part), 0))));
+    }
+
+    private void registerBeamCornerHalfDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "corner_half_diagonal_beam_bottom", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "corner_half_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, half, extension) -> facingVariant(models[extension - 1], facing, 0, half == Half.TOP ? 8 : 0, 0))));
+    }
+
+    /** Toggle picks the other diagonal; bottom/middle/top lift it 0, 6 or 12 px. */
+    private void registerBeamHorizontalDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier one = diagonalBeamModel(generator, block, blockData, "horizontal_diagonal_beam1", "_1");
+        Identifier two = diagonalBeamModel(generator, block, blockData, "horizontal_diagonal_beam2", "_2");
+        registerDiagonalBeamItem(generator, block, blockData, "horizontal_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.HALF_UPMIDDLEDOWN, ModBlockProperties.TOGGLE_BOOLEAN)
+                        .generate((facing, third, toggle) -> facingVariant(toggle ? two : one, facing, 0, thirdHeight(third, 6), 0))));
+    }
+
+    /** Toggle moves it 8 px to the other half of the block; bottom/middle/top lift it 0, 6 or 12 px. */
+    private void registerBeamHorizontalHalfDiagonal(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier left = diagonalBeamModel(generator, block, blockData, "horizontal_half_diagonal_beam_left1", "_left");
+        Identifier right = diagonalBeamModel(generator, block, blockData, "horizontal_half_diagonal_beam_right1", "_right");
+        registerDiagonalBeamItem(generator, block, blockData, "horizontal_half_diagonal_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.DOOR_HINGE, ModBlockProperties.HALF_UPMIDDLEDOWN, ModBlockProperties.TOGGLE_BOOLEAN)
+                        .generate((facing, hinge, third, toggle) -> facingVariant(hinge == DoorHingeSide.LEFT ? left : right, facing, 0, thirdHeight(third, 6), toggle ? 8 : 0))));
+    }
+
+    /** Toggle picks the other diagonal; bottom/middle/top lift it 0, 6.5 or 13 px. */
+    private void registerBeamDiagonalLintel(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier one = diagonalBeamModel(generator, block, blockData, "diagonal_lintel1", "_1");
+        Identifier two = diagonalBeamModel(generator, block, blockData, "diagonal_lintel2", "_2");
+        registerDiagonalBeamItem(generator, block, blockData, "diagonal_lintel_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.HALF_UPMIDDLEDOWN, ModBlockProperties.TOGGLE_BOOLEAN)
+                        .generate((facing, third, toggle) -> facingVariant(toggle ? two : one, facing, 0, thirdHeight(third, 6.5F), 0))));
+    }
+
+    /** Toggle moves it 8 px to the other half of the block; bottom/middle/top lift it 0, 6.5 or 13 px. */
+    private void registerBeamHalfDiagonalLintel(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier left = diagonalBeamModel(generator, block, blockData, "half_diagonal_lintel_left1", "_left");
+        Identifier right = diagonalBeamModel(generator, block, blockData, "half_diagonal_lintel_right1", "_right");
+        registerDiagonalBeamItem(generator, block, blockData, "half_diagonal_lintel_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.DOOR_HINGE, ModBlockProperties.HALF_UPMIDDLEDOWN, ModBlockProperties.TOGGLE_BOOLEAN)
+                        .generate((facing, hinge, third, toggle) -> facingVariant(hinge == DoorHingeSide.LEFT ? left : right, facing, 0, thirdHeight(third, 6.5F), toggle ? 8 : 0))));
+    }
+
+    private void registerBeamDiagonalBoard(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "diagonal_board", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "diagonal_board_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, extension) -> facingVariant(models[extension - 1], facing, 0, 0, 0))));
+    }
+
+    private void registerBeamHalfDiagonalBoard(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "half_diagonal_board_bottom", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "half_diagonal_board_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, ModBlockProperties.EXTENSION_4)
+                        .generate((facing, half, extension) -> facingVariant(models[extension - 1], facing, 0, half == Half.TOP ? 8 : 0, 0))));
+    }
+
+    /** The front half is the back half moved 8 px forward. */
+    private void registerBeamSteeperDiagonalBoard(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "steeper_diagonal_board_back", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "steeper_diagonal_board_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.EXTENSION_4, ModBlockProperties.HALF_FRONTBACK)
+                        .generate((facing, extension, half) -> facingVariant(models[extension - 1], facing, 0, 0, half == DirectionalHalf.FRONT ? -8 : 0))));
+    }
+
+    private void registerBeamHorizontalSideBeam(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] models = diagonalBeamModels(generator, block, blockData, "horizontal_side_beam", "_");
+        registerDiagonalBeamItem(generator, block, blockData, "horizontal_side_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, ModBlockProperties.EXTENSION_4, ModBlockProperties.HALF_UPMIDDLEDOWN)
+                        .generate((facing, extension, third) -> facingVariant(models[extension - 1], facing, 0, thirdHeight(third, 6), 0))));
+    }
+
+    private void registerBeamSideBeam(BlockModelGenerators generator, Block block, BlockData blockData) {
+        Identifier[] bottom = diagonalBeamModels(generator, block, blockData, "side_beam_bottom", "_bottom_");
+        Identifier[] top = diagonalBeamModels(generator, block, blockData, "side_beam_top", "_top_");
+        registerDiagonalBeamItem(generator, block, blockData, "side_beam_inventory");
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, ModBlockProperties.VARIANT_4)
+                        .generate((facing, half, variant) -> facingVariant((half == Half.TOP ? top : bottom)[variant - 1], facing, 0, 0, 0))));
+    }
+
+    /** One model of a diagonal-beam template, named {@code <block><suffix>}, with the family's side and end textures. */
+    private Identifier diagonalBeamModel(BlockModelGenerators generator, Block block, BlockData blockData, String template, String suffix) {
+        Map<String, String> textures = blockData.getProps().textures().getTextures();
+        String side = textures.get("*");
+        TextureMapping textureMap = new TextureMapping()
+                .put(TextureSlot.SIDE, new Material(Identifier.parse(side)))
+                .put(TextureSlot.END, new Material(Identifier.parse(textures.getOrDefault("end", side))));
+        return new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/beam_diagonals/" + template)), Optional.empty(), TextureSlot.SIDE, TextureSlot.END)
+                .createWithSuffix(block, suffix, textureMap, generator.modelOutput);
+    }
+
+    /** The four models {@code <template>1..4}, one per extension, named {@code <block><suffix>1..4}. */
+    private Identifier[] diagonalBeamModels(BlockModelGenerators generator, Block block, BlockData blockData, String template, String suffix) {
+        Identifier[] models = new Identifier[4];
+        for (int i = 0; i < 4; i++) {
+            models[i] = diagonalBeamModel(generator, block, blockData, template + (i + 1), suffix + (i + 1));
+        }
+        return models;
+    }
+
+    private void registerDiagonalBeamItem(BlockModelGenerators generator, Block block, BlockData blockData, String template) {
+        registerTintedOrPlain(generator, block, diagonalBeamModel(generator, block, blockData, template, "_inventory"), blockData);
+    }
+
+    /** {@code model} turned to {@code facing}, moved x, y, z px in its own north-facing space (Polytone offset, turned with it). */
+    private static MultiVariant facingVariant(Identifier model, Direction facing, float x, float y, float z) {
+        return offsetVariant(model, switch (facing) {
+            case EAST -> 90;
+            case SOUTH -> 180;
+            case WEST -> 270;
+            default -> 0;
+        }, x, y, z);
+    }
+
+    /** As {@link #facingVariant}; the corner directions use the corner model, turned so north-west is unturned. */
+    private static MultiVariant facing8Variant(Identifier model, Facing8 facing, float x, float y, float z) {
+        return offsetVariant(model, (facing.ordinal() + 1) / 2 % 4 * 90, x, y, z);
+    }
+
+    private static MultiVariant offsetVariant(Identifier model, int yRotation, float x, float y, float z) {
+        // a y rotation of the model turns its offset too: (x, z) -> (-z, x) per quarter turn
+        for (int turn = 0; turn < yRotation / 90; turn++) {
+            float turned = -z;
+            z = x;
+            x = turned;
+        }
+        MultiVariant variant = BlockModelGenerators.plainVariant(model).with(switch (yRotation) {
+            case 90 -> BlockModelGenerators.Y_ROT_90;
+            case 180 -> BlockModelGenerators.Y_ROT_180;
+            case 270 -> BlockModelGenerators.Y_ROT_270;
+            default -> BlockModelGenerators.NOP;
+        });
+        if (x != 0) {
+            variant = variant.with(OffsetVariantSetting.xOffset(x));
+        }
+        if (y != 0) {
+            variant = variant.with(OffsetVariantSetting.yOffset(y));
+        }
+        if (z != 0) {
+            variant = variant.with(OffsetVariantSetting.zOffset(z));
+        }
+        return variant;
+    }
+
+    private static float quarterHeight(VerticalSegment part) {
+        return switch (part) {
+            case BOTTOM -> 0;
+            case MIDDLE1 -> 4;
+            case MIDDLE2 -> 8;
+            case TOP -> 12;
+        };
+    }
+
+    private static float thirdHeight(Third third, float step) {
+        return switch (third) {
+            case BOTTOM -> 0;
+            case MIDDLE -> step;
+            case TOP -> 2 * step;
+        };
     }
 
     private void registerSphere(BlockModelGenerators blockStateModelGenerator, Block block, BlockData blockData) {

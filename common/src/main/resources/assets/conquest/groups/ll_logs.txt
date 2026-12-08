@@ -66,7 +66,6 @@ conquest:mossy_rowan_log
 
 minecraft:jungle_log
 conquest:mossy_palm_log
-conquest:palm_tree_trunk
 
 conquest:mallorn_log
 conquest:mossy_mallorn_log

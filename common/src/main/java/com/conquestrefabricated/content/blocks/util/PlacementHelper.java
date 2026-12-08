@@ -1,6 +1,8 @@
 package com.conquestrefabricated.content.blocks.util;
 
 import com.conquestrefabricated.content.blocks.block.*;
+import com.conquestrefabricated.core.block.properties.Third;
+import com.conquestrefabricated.core.block.properties.VerticalSegment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +15,9 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Half;
 
 public class PlacementHelper {
 
@@ -160,5 +164,51 @@ public class PlacementHelper {
                 }
         }
         return fallbackMirror.apply(state, mirrorIn);
+    }
+
+    // ---- where on the clicked block face the player aimed (thin beams and boards) -----------------
+
+    private static double hitY(BlockPlaceContext context) {
+        return context.getClickLocation().y - context.getClickedPos().getY();
+    }
+
+    /** Bottom or top half: placed on a floor, bottom; on a ceiling, top; on a side, the half that was clicked. */
+    public static Half clickedHalf(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        return face != Direction.DOWN && (face == Direction.UP || !(hitY(context) > 0.5)) ? Half.BOTTOM : Half.TOP;
+    }
+
+    /** Bottom, middle or top third, as {@link #clickedHalf}. */
+    public static Third clickedThird(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        double y = hitY(context);
+        if (face == Direction.DOWN || (face != Direction.UP && y > 0.66)) {
+            return Third.TOP;
+        }
+        return face != Direction.UP && y > 0.33 && y < 0.66 ? Third.MIDDLE : Third.BOTTOM;
+    }
+
+    /** The quarter of the height that was clicked, as {@link #clickedHalf}. */
+    public static VerticalSegment clickedSegment(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        double y = hitY(context);
+        if (face == Direction.DOWN || (face != Direction.UP && y > 0.75)) {
+            return VerticalSegment.TOP;
+        }
+        if (face != Direction.UP && y > 0.25 && y < 0.5) {
+            return VerticalSegment.MIDDLE1;
+        }
+        return face != Direction.UP && y > 0.5 && y < 0.75 ? VerticalSegment.MIDDLE2 : VerticalSegment.BOTTOM;
+    }
+
+    /** Hinge on the side of the face the player clicked: left or right half, as seen by the player. */
+    public static DoorHingeSide clickedHinge(BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Direction direction = context.getHorizontalDirection();
+        int x = direction.getStepX();
+        int z = direction.getStepZ();
+        double dx = context.getClickLocation().x - pos.getX();
+        double dz = context.getClickLocation().z - pos.getZ();
+        return x < 0 && dz < 0.5 || x > 0 && dz > 0.5 || z < 0 && dx > 0.5 || z > 0 && dx < 0.5 ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT;
     }
 }
