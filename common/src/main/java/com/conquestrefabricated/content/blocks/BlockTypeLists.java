@@ -86,7 +86,7 @@ public class BlockTypeLists {
             Stairs.class);
     public static TypeList floorCeilingPatternShapesVanilla = floorCeilingPatternShapes.remove(Cube.class);
 
-    public static TypeList strippedLogShapes = TypeList.of(Log.class, Bark.class, WallUniqueTexture.class, BeamPillar.class, BeamSlabLessLayers.class, BeamSlabQuarter.class, BeamSlabCorner.class, BeamSlabEighth.class, VerticalSlabCorner.class, VerticalSlabExtendable.class, VerticalCornerExtendable.class, VerticalQuarterExtendable.class, Stairs.class, BeamHorizontal.class, BeamVertical.class, DoorFrameLintels.class, DoorFramePost.class, Lintels.class, Posts.class, BeamBoards.class)
+    public static TypeList strippedLogShapes = TypeList.of(Log.class, Bark.class, WallUniqueTexture.class, BeamPillar.class, BeamSlabLessLayers.class, BeamSlabQuarter.class, BeamSlabCorner.class, BeamSlabEighth.class, VerticalSlabCorner.class, VerticalSlabExtendable.class, VerticalCornerExtendable.class, VerticalQuarterExtendable.class, Stairs.class, BeamHorizontal.class, BeamVertical.class, DoorFrameLintels.class, DoorFramePost.class, Lintels.class, Posts.class, BeamBoards.class, BeamPole.class)
             .addAll(BeamDiagonals.TYPES);
     public static TypeList strippedLogVanillaShapes = strippedLogShapes.removeAll(Log.class, Bark.class);
 

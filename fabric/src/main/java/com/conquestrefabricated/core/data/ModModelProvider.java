@@ -7,8 +7,7 @@ import com.conquestrefabricated.content.blocks.block.arch.ArchSmall;
 import com.conquestrefabricated.content.blocks.block.arch.ArchSmallHalf;
 import com.conquestrefabricated.content.blocks.block.arch.ArchTwoMeter;
 import com.conquestrefabricated.content.blocks.block.arch.ArchTwoMeterHalf;
-import com.conquestrefabricated.content.blocks.block.beam.BeamBoards;
-import com.conquestrefabricated.content.blocks.block.beam.BeamDiagonals;
+import com.conquestrefabricated.content.blocks.block.beam.*;
 import com.conquestrefabricated.content.blocks.block.decor.DoorFrameLintels;
 import com.conquestrefabricated.content.blocks.block.decor.DoorFramePost;
 import com.conquestrefabricated.content.blocks.block.decor.Lintels;
@@ -43,6 +42,7 @@ import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.data.models.blockstates.PropertyValueList;
 import net.minecraft.client.data.models.model.*;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
@@ -294,6 +294,10 @@ public class ModModelProvider extends FabricModelProvider {
                 }
                 if (block instanceof BeamBoards) {
                     registerBeamBoards(blockStateModelGenerator, block, blockData);
+                    return;
+                }
+                if (block instanceof BeamPole) {
+                    registerBeamPole(blockStateModelGenerator, block, blockData);
                     return;
                 }
                 if (block instanceof BeamHorizontal) {
@@ -838,6 +842,20 @@ public class ModModelProvider extends FabricModelProvider {
                         .select(4, 3, Direction.WEST, BlockModelGenerators.plainVariant(identifierBoardRight3).with(BlockModelGenerators.Y_ROT_270))
                 ));
 
+    }
+
+    private void registerBeamPole(BlockModelGenerators generator, Block block, BlockData blockData) {
+        //Create both the TextureMap and TextureKey list as a pair with one method since they require all the same methods to create
+        Tuple<TextureMapping, List<TextureSlot>> textures = createTextures(blockData, true);
+        TextureMapping textureMap = textures.getA();
+        List<TextureSlot> textureKeys = textures.getB();
+
+        //Create models and the identifiers for them that we'll use in our blockStates
+        Identifier identifierPole = new ModelTemplate(Optional.of(Identifier.parse("conquest:block/templates/parent_beam_pole")), Optional.empty(), textureKeys.toArray(new TextureSlot[textureKeys.size()])).createWithSuffix(block, "", textureMap, generator.modelOutput);
+        //Create item model
+        registerTintedOrPlain(generator, block, identifierPole, blockData);
+        //Setting up the blockState file
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(identifierPole)));
     }
 
 
