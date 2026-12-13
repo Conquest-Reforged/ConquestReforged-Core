@@ -1,6 +1,7 @@
 {
 	"credit": "xone",
 	"parent": "block/block",
+	"ambientocclusion": false,
 	"textures": {
 		"particle": "#side"
 	},
@@ -20,10 +21,10 @@
 			"from": [7.005, -16, 7.005],
 			"to": [8.495, 0, 8.495],
 			"faces": {
-				"north": {"texture": "#side"},
-				"east": {"texture": "#side"},
-				"south": {"texture": "#side"},
-				"west": {"texture": "#side"},
+				"north": {"uv": [7.5, 0, 9, 16], "texture": "#side"},
+				"east": {"uv": [7.505, 0, 8.995, 16], "texture": "#side"},
+				"south": {"uv": [7, 0, 8.5, 16], "texture": "#side"},
+				"west": {"uv": [7, 0, 8.5, 16], "texture": "#side"},
 				"down": {"texture": "#side"}
 			}
 		}
@@ -49,12 +50,7 @@
 			"scale": [0.4, 0.4, 0.4]
 		},
 		"gui": {
-			"translation": [0, 4.5, 0],
-			"scale": [0.55, 0.55, 0.55]
-		},
-		"fixed": {
-			"rotation": [-90, 0, 0],
-			"scale": [2, 2, 2]
+			"translation": [0, 4.5, 0]
 		}
 	}
 }
