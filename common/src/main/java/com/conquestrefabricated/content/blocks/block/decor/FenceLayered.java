@@ -16,7 +16,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.NotNull;
 
 @Assets(
         state = @State(name = "%s", template = "parent_pane_old"),
@@ -49,12 +49,12 @@ public class FenceLayered extends CrossCollisionBlock {
     public static final IntegerProperty LAYERS = BlockStateProperties.LAYERS;
 
     public FenceLayered(Properties properties) {
-        super(1.0F, 1.0F, 16.0F, 16.0F, 22.0F, ((BlockSettingsAccessor) properties)
+        super(1.0F, 16.0F, 1.0F, 16.0F, 22.0F, ((BlockSettingsAccessor) properties)
                 .setCustomOffsetter(CustomOffsetType.LAYERS_STATIC)
                 .offsetType(BlockBehaviour.OffsetType.NONE)
                 .dynamicShape()
         );
-        this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(LAYERS, 8).setValue(WATERLOGGED, false);
+        this.registerDefaultState(this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(LAYERS, 8).setValue(WATERLOGGED, false));
     }
 
     public boolean canConnectTo(BlockState state, boolean sideSolidFullSquare, Direction dir) {
@@ -95,6 +95,7 @@ public class FenceLayered extends CrossCollisionBlock {
         }
     }
 
+    @NotNull
     @Override
     public BlockState updateShape(BlockState stateIn, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
         BlockPos down = currentPos.below();
@@ -138,12 +139,12 @@ public class FenceLayered extends CrossCollisionBlock {
 
         @Render(RenderLayer.CUTOUT)
         public Half(Properties properties) {
-            super(1.0F, 1.0F, 8.0F, 8.0F, 12.0F, ((BlockSettingsAccessor) properties)
+            super(1.0F, 8.0F, 1.0F, 8.0F, 12.0F, ((BlockSettingsAccessor) properties)
                     .setCustomOffsetter(CustomOffsetType.LAYERS_STATIC)
                     .offsetType(BlockBehaviour.OffsetType.NONE)
                     .dynamicShape()
             );
-            this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(LAYERS, 8).setValue(WATERLOGGED, false);
+            this.registerDefaultState(this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(LAYERS, 8).setValue(WATERLOGGED, false));
         }
 
         public boolean canConnectTo(BlockState state, boolean sideSolidFullSquare, Direction dir) {
@@ -184,6 +185,7 @@ public class FenceLayered extends CrossCollisionBlock {
             }
         }
 
+        @NotNull
         @Override
         public BlockState updateShape(BlockState stateIn, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
             BlockPos down = currentPos.below();
