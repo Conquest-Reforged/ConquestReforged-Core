@@ -13,6 +13,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.world.inventory.ContainerInput;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,6 +35,9 @@ import java.util.Map;
 public class PaletteScreen extends CustomCreativeScreen<PaletteContainer> {
 
     private static final Identifier WHEEL = Identifier.parse("conquest:textures/gui/picker/wheel.png");
+    private static final Identifier BACK = Identifier.parse("conquest:textures/gui/picker/back.png");
+    private static final int BACKSPACE = 259;
+    private static final int SUBGROUP_COLOR = 0xFFFFC040;
 
     private static final int EXIT = 256;
     private static final int SIZE = (PaletteContainer.RADIUS + 44) * 2;
@@ -39,6 +46,7 @@ public class PaletteScreen extends CustomCreativeScreen<PaletteContainer> {
     private final PaletteSettings settings = new PaletteSettings();
 
     private Slot hovered = null;
+    private long navigatedAt = 0;
 
     public PaletteScreen(Player player, Inventory inventory, PaletteContainer container) {
         this(null, player, inventory, container);
@@ -89,6 +97,10 @@ public class PaletteScreen extends CustomCreativeScreen<PaletteContainer> {
                 PaletteSlot slot = e.getKey();
                 float depth = e.getValue();
                 float scale = slot.getScale(mx, my, settings);
+                if (getMenu().isNavigationSlot(slot)) {
+                    renderNavigationSlot(graphics, slot, slot.getStyle(), depth, scale);
+                    continue;
+                }
                 if (depth == 1F) {
                     renderSlotOutline(graphics, slot, slot.getStyle(), scale);
                 }
@@ -106,6 +118,118 @@ public class PaletteScreen extends CustomCreativeScreen<PaletteContainer> {
             renderDraggedItem(graphics, mx, my, 1F, getMenu().getDraggedStyle());
         }
         tearDownRender(graphics.pose());
+
+        // inside a subgroup: its title above the wheel
+        PaletteInventory subgroups = getMenu().getSubgroups();
+        if (subgroups != null && subgroups.getParent().isPresent() && minecraft != null) {
+            graphics.centeredText(minecraft.font, subgroups.getTitle(), width / 2, Math.max(4, topPos - 12), SUBGROUP_COLOR);
+        }
+    }
+
+    /**
+     * A subgroup icon is its first block, drawn once, with the member count in gold;
+     * the back slot is a return arrow.
+     */
+    private void renderNavigationSlot(GuiGraphicsExtractor graphics, PaletteSlot slot, Style style, float depth, float scale) {
+        PaletteInventory subgroups = getMenu().getSubgroups();
+        if (subgroups == null || minecraft == null) {
+            return;
+        }
+        float s = depth == 1F ? scale * style.highlightScale : scale;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(slot.x + 8, slot.y + 8);
+        pose.scale(s, s);
+        if (subgroups.isBackSlot(slot.getContainerSlot())) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BACK, -8, -8, 0, 0, 16, 16, 16, 16, 16, 16, 0xFFFFFFFF);
+        } else {
+            ItemStack icon = slot.getItem();
+            if (depth == 1F) {
+                ItemOutline.item(graphics, icon, -8, -8, 0xFF000000 | style.highlightColor);
+            }
+            graphics.item(icon, -8, -8);
+            String count = String.valueOf(subgroups.getChild(slot.getContainerSlot()).map(PaletteInventory::getMemberCount).orElse(0));
+            graphics.text(minecraft.font, count, 9 - minecraft.font.width(count), 1, SUBGROUP_COLOR, true);
+        }
+        pose.popMatrix();
+    }
+
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (getMenu().isNavigationSlot(hoveredSlot)) {
+            if (getMenu().getCarried().isEmpty() && minecraft != null) {
+                PaletteInventory subgroups = getMenu().getSubgroups();
+                int index = hoveredSlot.getContainerSlot();
+                Component tooltip = subgroups.isBackSlot(index)
+                        ? Component.literal("Back")
+                        : subgroups.getChild(index).map(child -> child.getTitle().copy().append(" (" + child.getMemberCount() + ")")).orElse(Component.empty());
+                graphics.setTooltipForNextFrame(minecraft.font, tooltip, mouseX, mouseY);
+            }
+            return;
+        }
+        super.extractTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void slotClicked(@Nullable Slot slot, int index, int button, ContainerInput type) {
+        if (getMenu().isNavigationSlot(slot)) {
+            // subgroup icons and the back slot only navigate: never picked up, swapped, cloned or thrown
+            if (type == ContainerInput.PICKUP || type == ContainerInput.QUICK_MOVE) {
+                navigate(slot.getContainerSlot());
+            }
+            return;
+        }
+        super.slotClicked(slot, index, button, type);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        // the second click of a double-click on a subgroup icon/back slot would land on the new wheel: swallow it
+        if (doubleClick && net.minecraft.util.Util.getMillis() - navigatedAt < 500) {
+            return true;
+        }
+        // right-click on empty space inside a subgroup goes back
+        if (event.button() == 1 && hoveredSlot == null && getMenu().getCarried().isEmpty() && goBack()) {
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == BACKSPACE && goBack()) {
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    private void navigate(int containerSlot) {
+        PaletteInventory subgroups = getMenu().getSubgroups();
+        if (subgroups == null) {
+            return;
+        }
+        if (subgroups.isBackSlot(containerSlot)) {
+            goBack();
+        } else {
+            subgroups.getChild(containerSlot).ifPresent(this::open);
+        }
+    }
+
+    /** Returns to the parent wheel; false when already at the family's main wheel. */
+    private boolean goBack() {
+        PaletteInventory subgroups = getMenu().getSubgroups();
+        if (subgroups == null || subgroups.getParent().isEmpty()) {
+            return false;
+        }
+        open(subgroups.getParent().get());
+        return true;
+    }
+
+    private void open(PaletteInventory palette) {
+        navigatedAt = net.minecraft.util.Util.getMillis();
+        hovered = null;
+        hoveredSlot = null;
+        getMenu().setPalette(palette, this);
     }
 
     /** Highlight: the item as a flat-colour silhouette, slightly larger, drawn behind the item itself. */
@@ -139,6 +263,15 @@ public class PaletteScreen extends CustomCreativeScreen<PaletteContainer> {
             if (slot == null) {
                 return;
             }
+            if (getMenu().isNavigationSlot(slot)) {
+                PaletteInventory subgroups = getMenu().getSubgroups();
+                int index = slot.getContainerSlot();
+                Component label = subgroups.isBackSlot(index)
+                        ? Component.literal("Back")
+                        : subgroups.getChild(index).map(PaletteInventory::getTitle).orElse(Component.empty());
+                graphics.centeredText(minecraft.font, label, width / 2, height - 32, SUBGROUP_COLOR);
+                return;
+            }
             display = slot.getItem();
         }
 
@@ -157,7 +290,7 @@ public class PaletteScreen extends CustomCreativeScreen<PaletteContainer> {
     @Override
     public boolean charTyped(CharacterEvent event) {
         char c = (char) event.codepoint();
-        if (c >= '1' && c <= '9' && hovered != null && hovered.hasItem()) {
+        if (c >= '1' && c <= '9' && hovered != null && hovered.hasItem() && !getMenu().isNavigationSlot(hovered)) {
             menu.getHotbar().getInventory().setItem(c - '1', hovered.getItem());
             super.sendChanges();
             return true;

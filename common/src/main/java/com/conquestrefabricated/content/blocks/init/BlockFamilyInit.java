@@ -434,6 +434,9 @@ public class BlockFamilyInit {
                 e.printStackTrace();
             }
         });
+
+        // palette subgroups apply to every family, so load them once all families are known
+        com.conquestrefabricated.core.item.family.subgroup.PaletteSubgroups.load(resourceManager);
     }
 
     /**

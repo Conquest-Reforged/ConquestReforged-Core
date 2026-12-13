@@ -19,6 +19,7 @@ minecraft:ocelot_spawn_egg
 minecraft:panda_spawn_egg
 minecraft:polar_bear_spawn_egg
 minecraft:rabbit_spawn_egg
+conquest:red_deer_spawn_egg
 minecraft:axolotl_spawn_egg
 minecraft:cod_spawn_egg
 minecraft:dolphin_spawn_egg

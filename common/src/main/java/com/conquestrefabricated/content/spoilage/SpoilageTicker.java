@@ -31,6 +31,10 @@ import java.util.WeakHashMap;
  */
 public final class SpoilageTicker {
 
+    /**
+     * Containers by level. A chunk mod may load and unload block entities on its own worker threads while
+     * the scan runs, so every use of this map, and of the sets in it, holds its lock.
+     */
     private static final Map<Level, Set<BlockEntity>> TRACKED = new WeakHashMap<>();
 
     /**
@@ -49,14 +53,18 @@ public final class SpoilageTicker {
     public static void track(BlockEntity entity) {
         Level level = entity.getLevel();
         if (level != null && !level.isClientSide() && entity instanceof Container) {
-            TRACKED.computeIfAbsent(level, key -> Collections.newSetFromMap(new IdentityHashMap<>())).add(entity);
+            synchronized (TRACKED) {
+                TRACKED.computeIfAbsent(level, key -> Collections.newSetFromMap(new IdentityHashMap<>())).add(entity);
+            }
         }
     }
 
     public static void untrack(BlockEntity entity) {
-        Set<BlockEntity> set = TRACKED.get(entity.getLevel());
-        if (set != null) {
-            set.remove(entity);
+        synchronized (TRACKED) {
+            Set<BlockEntity> set = TRACKED.get(entity.getLevel());
+            if (set != null) {
+                set.remove(entity);
+            }
         }
     }
 
@@ -85,14 +93,16 @@ public final class SpoilageTicker {
             }
         }
 
-        Set<BlockEntity> tracked = TRACKED.get(level);
-        if (tracked != null) {
-            for (BlockEntity entity : new ArrayList<>(tracked)) {
-                if (entity.isRemoved() || !ready(level, entity.getBlockPos())) {
-                    continue;
-                }
-                scan(level, entity, time);
+        List<BlockEntity> tracked;
+        synchronized (TRACKED) {
+            Set<BlockEntity> set = TRACKED.get(level);
+            tracked = set == null ? List.of() : new ArrayList<>(set);
+        }
+        for (BlockEntity entity : tracked) {
+            if (entity.isRemoved() || !ready(level, entity.getBlockPos())) {
+                continue;
             }
+            scan(level, entity, time);
         }
 
         List<ItemEntity> dropped = new ArrayList<>();

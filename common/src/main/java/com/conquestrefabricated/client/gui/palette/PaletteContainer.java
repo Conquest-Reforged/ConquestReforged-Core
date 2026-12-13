@@ -33,11 +33,11 @@ public class PaletteContainer extends AbstractContainer {
     private static final int PADDING = 40;
     private static final int ANGLE_OFFSET = -90;
 
-    private final int radialCount;
+    private int radialCount;
     private final Style centerStyle;
-    private final Style radialStyle;
+    private Style radialStyle;
     private final Style draggedStyle;
-    private final Container paletteInventory;
+    private Container paletteInventory;
 
     private final Hotbar hotbar;
 
@@ -77,6 +77,26 @@ public class PaletteContainer extends AbstractContainer {
 
     public Style getDraggedStyle() {
         return draggedStyle;
+    }
+
+    /** Swaps the wheel's contents (entering or leaving a subgroup); the hotbar and the carried stack stay. */
+    public void setPalette(Container palette, AbstractContainerScreen<?> screen) {
+        this.paletteInventory = palette;
+        this.radialCount = palette.getContainerSize() - 1;
+        this.radialStyle = Style.radial(radialCount, BACKGROUND);
+        init(screen);
+    }
+
+    /** The palette's subgroup structure, if this family has subgroups. */
+    @Nullable
+    public PaletteInventory getSubgroups() {
+        return paletteInventory instanceof PaletteInventory inventory ? inventory : null;
+    }
+
+    /** True if the slot is a subgroup icon or the back slot of this wheel. */
+    public boolean isNavigationSlot(@Nullable Slot slot) {
+        PaletteInventory inventory = getSubgroups();
+        return inventory != null && slot != null && slot.container == inventory && inventory.isNavigation(slot.getContainerSlot());
     }
 
     public void init(AbstractContainerScreen<?> screen) {

@@ -1,0 +1,7 @@
+{
+  "title": "Diagonal beams",
+  "translate": "palette.conquest.subgroup.beam_diagonals",
+  "types": [
+    "com.conquestrefabricated.content.blocks.block.beam.BeamDiagonals$*"
+  ]
+}
